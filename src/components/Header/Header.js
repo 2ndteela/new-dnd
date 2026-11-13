@@ -19,7 +19,7 @@ export default function Header() {
 
     const titleText = useMemo(() => {
         if (location.pathname === '/character-create') return 'New Character Creation'
-        if (location.pathname === '/resources') return 'Resources'
+        if (location.pathname === '/resources') return 'Home'
         if (location.pathname === '/monsters') return 'Monsters and Initiative'
         if (location.pathname === '/multi') {
             const character = loadCharacter()
@@ -33,7 +33,7 @@ export default function Header() {
         <div className="header-container">
             <h1>{titleText}</h1>
             {showBack && (
-                <IconButton label="Back to resources" size="lg" tone="on-color" className="header-back-button" onClick={() => navigate('/resources')}>
+                <IconButton label="Back to home" size="lg" tone="on-color" className="header-back-button" onClick={() => navigate('/resources')}>
                     <MdArrowBack />
                 </IconButton>
             )}

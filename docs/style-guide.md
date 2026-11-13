@@ -136,7 +136,7 @@ Small local values (1, 5) are fine for ordering things inside one component.
 
 ## Layout
 
-- **Header:** 58px, blue, page title centred. A back-to-Resources ghost button sits on the left. The sign-in state sits on the right: a "Sign in" outline button for guests, a cloud icon when signed in.
+- **Header:** 58px, blue, page title centred (long titles shrink on phones and end in "…"). A back-to-Home button sits on the left (Home is the `/resources` route). The sign-in state sits on the right: a "Sign in" outline button for guests, a cloud icon when signed in.
 - **Bottom bars:** on mobile, the character sheet's `BottomNav` (64px) is the last item in a flex column that fills the window, so it sits at the bottom without fixed positioning. The monsters page tabs (48px) are still fixed. Fixed action bars, like the turn controls, sit directly above them. On desktop the character sheet uses `SideNav` instead; `MultiPanelViewer` picks one with `useIsDesktop()`.
 - **Banners:** full-width strips above the header (guest mode). They're dismissible.
 - **Breakpoints:** use only these three:
@@ -254,6 +254,7 @@ openDiceRoller()                                     // opens it with whatever w
 - Current item: a small accent-blue triangle above it and an accent border with a soft ring (initiative order).
 - Selected item: a `--color-text-strong` border.
 - Keyboard focus: a 2px `--color-accent` outline (global `:focus-visible` rule). Don't remove it.
+- Fields (`.styled-input`): focus rings the whole box with an inset 2px `--color-accent` and turns its label `--color-accent-text`; the inner control drops its own outline. Any input wrapped in `.styled-input` gets this for free.
 - Inactive item (defeated monster): greyscale at 40% opacity, but still clickable.
 
 ## Motion

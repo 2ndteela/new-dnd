@@ -4,7 +4,7 @@ import './WeaponSearchDialog.css'
 import {useCharacterContext} from '../MultiPanelViewer/CharacterContext'
 
 export default function WeaponSearchDialog() {
-    const {character, allWeapons, updateCharacter} = useCharacterContext()
+    const {character, updateCharacter} = useCharacterContext()
 
     
 }

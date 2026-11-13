@@ -27,6 +27,30 @@ export function parseFormula(formula) {
   return { count, sides, modifier }
 }
 
+// Reads formulas with several dice groups: "1d8 + 1d6 + 1d4 + 3", "2d6 + d6 - 1", "d20 + -1".
+// Same dice sizes merge. Stops at the first term it can't read (so "d20 + undefined" is d20), and
+// ignores subtracted dice. Returns { dice: { [sides]: count }, modifier } or null without any dice.
+export function parseDiceFormula(formula) {
+  const compact = String(formula ?? '').replace(/\s+/g, '')
+  const term = /([+-]*)(?:(\d*)d(\d+)|(\d+))/iy
+  const dice = {}
+  let modifier = 0
+  let match
+
+  while (term.lastIndex < compact.length && (match = term.exec(compact))) {
+    const negative = (match[1].match(/-/g) || []).length % 2 === 1
+    if (match[3]) {
+      const count = match[2] ? parseInt(match[2], 10) : 1
+      const sides = parseInt(match[3], 10)
+      if (!negative && count && sides) dice[sides] = (dice[sides] || 0) + count
+    } else {
+      modifier += parseInt(match[4], 10) * (negative ? -1 : 1)
+    }
+  }
+
+  return Object.keys(dice).length ? { dice, modifier } : null
+}
+
 // " + 4", " − 1" or "" for 0
 export const formatModifier = (modifier) => {
   if (!modifier) return ''

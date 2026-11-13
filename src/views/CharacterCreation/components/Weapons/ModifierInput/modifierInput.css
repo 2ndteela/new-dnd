@@ -1,0 +1,27 @@
+.modifier-input {
+    flex: 1;
+    min-width: 0;
+    align-items: stretch;
+    gap: var(--space-2);
+}
+
+.modifier-input .styled-input {
+    margin-bottom: 0;
+}
+
+.modifier-input-check {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 14px;
+    color: var(--color-text);
+}
+
+.modifier-input-ability {
+    padding: var(--space-2);
+    border: none;
+    border-radius: var(--radius);
+    background-color: var(--color-surface-3);
+    color: var(--color-text);
+    font-size: 14px;
+}

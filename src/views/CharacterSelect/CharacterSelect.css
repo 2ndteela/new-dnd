@@ -1,50 +1,167 @@
-/* .btn + class so these beat the Button variant styles */
-.btn.char-card {
-    flex-direction: column;
-    gap: 0;
-    justify-content: flex-start;
-    align-items: flex-start;
-    border-radius: var(--radius);
-    margin-bottom: 16px;
-    transition: .3s;
+/* Character cards on the home page. .btn + class so these beat the Button variant styles */
+
+.character-grid {
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: var(--space-3);
+    align-items: stretch;
 }
 
-
-.btn.new-character-space {
-    border: 2px dashed var(--color-surface-3);
-    border-radius: var(--radius);
-    color: var(--color-surface-3);
-    font-size: 2em;
-    transition: .2s;
-    background-color: transparent;
-    height: 72.5px;
+.character-grid-status {
     width: 100%;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
+    padding-bottom: var(--space-3);
+    color: var(--color-text-muted);
+    text-align: start;
+    align-items: flex-start;
+}
+
+.btn.char-card {
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: var(--color-surface-2);
+    text-align: start;
+    font-weight: normal;
+}
+
+.btn.char-card:active {
+    background-color: var(--color-surface-3);
 }
 
 @media (hover: hover) {
-  .btn.new-character-space:hover {
-    color: var(--color-surface-2);
-    border-color: var(--color-surface-2);
-  }
+    .btn.char-card:hover {
+        background-color: var(--color-surface-3);
+        border-color: var(--color-border-hover);
+    }
 }
 
-#character-selection-container {
-    width: 100%;
+.char-card-top {
+    display: flex;
     flex-direction: row;
-    justify-content: space-between;
-    align-items: flex-start;
-    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
 }
 
-@media screen and (min-width: 1200px) {
+.char-card-icon {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background-color: var(--color-brand);
+    color: var(--color-accent-text);
+    font-size: 24px;
+}
 
-    /* Two columns with an 8px gap (the old buttons' right margin made the gap) */
-    .btn.char-card,
-    .btn.new-character-space {
-        width: calc(50% - 4px);
+.char-card-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.char-card-name,
+.char-card-detail {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.char-card-name {
+    font-family: 'Amaranth', serif;
+    font-weight: bold;
+    font-size: 19px;
+    color: var(--color-text-strong);
+}
+
+.char-card-detail {
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--color-text);
+}
+
+/* Level badge (top right) */
+.char-card-badge {
+    flex-shrink: 0;
+    align-self: flex-start;
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface-4);
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--color-text-strong);
+    font-variant-numeric: tabular-nums;
+}
+
+.char-card-stats {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.char-card-hp-bar {
+    flex: 1;
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background-color: var(--color-surface-4);
+    overflow: hidden;
+}
+
+.char-card-hp-fill {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+}
+
+.char-card-hp-fill.good { background-color: var(--color-health-good); }
+.char-card-hp-fill.warn { background-color: var(--color-health-warn); }
+.char-card-hp-fill.bad { background-color: var(--color-health-bad); }
+
+.char-card-hp-text {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.btn.new-character-card {
+    min-height: 88px;
+    flex-direction: column;
+    gap: var(--space-1);
+    border: 2px dashed var(--color-surface-4);
+    border-radius: var(--radius);
+    background-color: transparent;
+    color: var(--color-text);
+    font-size: 14px;
+}
+
+.btn.new-character-card svg {
+    font-size: 28px;
+}
+
+.btn.new-character-card:active {
+    background-color: var(--color-surface-1);
+    border-color: var(--color-accent);
+    color: var(--color-accent-text);
+}
+
+@media (hover: hover) {
+    .btn.new-character-card:hover {
+        background-color: var(--color-surface-1);
+        border-color: var(--color-accent);
+        color: var(--color-accent-text);
     }
 }

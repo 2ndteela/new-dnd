@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react'
-import { parseFormula, rollDie } from '../../assets/dice'
+import { parseDiceFormula, rollDie } from '../../assets/dice'
 import DiceRollerDialog from './DiceRollerDialog'
 
 const DiceRollerContext = createContext(null)
@@ -24,6 +24,7 @@ function rollAll(dice, modifier, label) {
 // One dice roller for the whole app. Any component can open it, or roll a formula into it:
 //   const { rollDice, openDiceRoller } = useDiceRoller()
 //   rollDice('d20 + 5', { label: 'Stealth' })
+//   rollDice('1d8 + 1d6 + 1d4 + 3', { label: 'Flame tongue' })
 // The dice you set up are kept between opens.
 export function DiceRollerProvider({ children }) {
   const [open, setOpen] = useState(false)
@@ -39,12 +40,12 @@ export function DiceRollerProvider({ children }) {
   }, [])
 
   const rollDice = useCallback((formula, { label: rollLabel = '' } = {}) => {
-    const parsed = parseFormula(formula)
+    const parsed = parseDiceFormula(formula)
     setOpen(true)
     setLabel(rollLabel)
     if (!parsed) return
 
-    const nextDice = { [parsed.sides]: parsed.count }
+    const nextDice = parsed.dice
     setDice(nextDice)
     setModifier(parsed.modifier)
     setRoll(rollAll(nextDice, parsed.modifier, rollLabel))

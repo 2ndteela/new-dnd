@@ -1,0 +1,74 @@
+/* Class rows: class, subclass, level (+ remove once multiclassed). Mobile first. */
+
+.class-table {
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+}
+
+/* Small phones: class on its own line, subclass + level below */
+.class-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 128px;
+    grid-template-areas:
+        'name name'
+        'sub  level';
+    column-gap: var(--space-2);
+    align-items: center;
+}
+
+.class-row-name { grid-area: name; }
+.class-row-sub { grid-area: sub; }
+.class-row-level { grid-area: level; }
+.class-row-remove { grid-area: remove; }
+
+.class-row-name,
+.class-row-sub,
+.class-row-level {
+    min-width: 0;
+    align-items: stretch;
+}
+
+/* Multiclassed: every row reserves the remove column so fields line up; the first row leaves it empty */
+.class-table-multi .class-row {
+    grid-template-columns: minmax(0, 1fr) 128px 36px;
+    grid-template-areas:
+        'name name  remove'
+        'sub  level remove';
+}
+
+/* Inputs carry 8px bottom margin; match it so the button centres on the field */
+.class-row-remove {
+    margin-bottom: var(--space-2);
+}
+
+/* Larger phones and up: one line, 40 / 40 / 20 */
+@media screen and (min-width: 481px) {
+    .class-row {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(112px, 1fr);
+        grid-template-areas: 'name sub level';
+    }
+
+    .class-table-multi .class-row {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(112px, 1fr) 36px;
+        grid-template-areas: 'name sub level remove';
+    }
+}
+
+.class-table-footer {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.class-table-total {
+    flex-direction: row;
+    gap: var(--space-1);
+    font-size: 14px;
+    color: var(--color-text);
+}
+
+.class-table-total strong {
+    color: var(--color-text-strong);
+}

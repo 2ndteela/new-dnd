@@ -1,0 +1,60 @@
+/* Pop-out grid, same card as SkillSortMenu */
+
+.dice-picker {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.dice-picker .dice-picker-trigger {
+    padding: var(--space-2);
+    border-radius: var(--radius);
+}
+
+.dice-picker-menu {
+    position: absolute;
+    top: calc(100% + var(--space-1));
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 56px);
+    gap: var(--space-1);
+    padding: var(--space-1);
+    background-color: var(--color-surface-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-2);
+    z-index: var(--z-popover);
+}
+
+/* Overrides the legacy raw-button look from index.css */
+.dice-picker-menu button.dice-picker-option {
+    gap: var(--space-1);
+    margin: 0;
+    padding: var(--space-2) var(--space-1);
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--color-text);
+    font-size: 12px;
+    font-weight: normal;
+}
+
+.dice-picker-menu button.dice-picker-option:hover,
+.dice-picker-menu button.dice-picker-option:focus-visible {
+    background-color: var(--color-surface-4);
+}
+
+.dice-picker-menu button.dice-picker-option[aria-checked='true'] {
+    background-color: var(--color-accent-tint);
+    color: var(--color-accent-text);
+    font-weight: bold;
+}
+
+.dice-picker-menu button.dice-picker-clear {
+    justify-content: center;
+}
+
+/* Flat buttons go to surface-4 on hover/press; keep the knocked-out number matching */
+.dice-picker .dice-picker-trigger:hover,
+.dice-picker .dice-picker-trigger:active {
+    --die-icon-knockout: var(--color-surface-4);
+}

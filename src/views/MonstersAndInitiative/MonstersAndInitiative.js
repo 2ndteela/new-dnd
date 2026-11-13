@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import { MdSearch, MdFormatListNumbered } from 'react-icons/md'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useSearchParams } from 'react-router-dom'
 import { hasSession } from '../../assets/storage'
 import { getFromDnd5eApi, getMonsterFromIndex } from '../../assets/services'
 import Input from '../../components/Input/Input'
@@ -29,6 +29,19 @@ function MonstersAndInitiativePage() {
   const [activeTab, setActiveTab] = useState('search')
   const [customDialogOpen, setCustomDialogOpen] = useState(false)
   const initiative = useInitiative()
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  // /monsters?encounter=<key> (e.g. Resume on the home page) opens that encounter once the list loads
+  const requestedEncounter = searchParams.get('encounter')
+  const { encounters, openEncounter } = initiative
+  useEffect(() => {
+    if (!requestedEncounter || encounters === null) return
+    if (encounters.some((e) => e.key === requestedEncounter)) {
+      openEncounter(requestedEncounter)
+      setActiveTab('tracker')
+    }
+    setSearchParams({}, { replace: true })
+  }, [requestedEncounter, encounters, openEncounter, setSearchParams])
   const isDesktop = useIsDesktop()
 
   const addCustomMonster = useCallback((monster) => {

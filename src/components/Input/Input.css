@@ -10,6 +10,27 @@
     background-color: var(--color-surface-3);
 }
 
+/* Focus rings the whole field, not the bare input tucked inside it. Only the text control counts,
+   so tapping the -/+ buttons on a number field doesn't light it up (they keep their own ring). */
+.styled-input {
+    transition: box-shadow .15s;
+}
+
+.styled-input:has(input:focus, textarea:focus, select:focus) {
+    box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.styled-input:has(input:focus, textarea:focus, select:focus) > span,
+.styled-input:has(input:focus, textarea:focus, select:focus) > label {
+    color: var(--color-accent-text);
+}
+
+.styled-input input:focus-visible,
+.styled-input textarea:focus-visible,
+.styled-input select:focus-visible {
+    outline: none;
+}
+
 .styled-input input {
     border: none;
     width: 100%;

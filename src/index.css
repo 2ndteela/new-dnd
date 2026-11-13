@@ -82,6 +82,10 @@
   height: 4px;
 }
 
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
 /* Handle */
 ::-webkit-scrollbar-thumb {
   background: var(--color-surface-3);
@@ -235,6 +239,11 @@ input[type="submit"]:disabled {
 .hint-text {
   font-size: 12px;
   color: var(--color-text-muted);
+}
+
+/* The flex-everything rule above would otherwise draw datalists as empty boxes; the browser shows them as a dropdown */
+datalist {
+  display: none;
 }
 
 select {

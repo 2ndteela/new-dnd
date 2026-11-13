@@ -7,6 +7,16 @@
     position: relative;
     z-index: var(--z-header);
 }
+
+/* Room for the back button on the left and the sign-in state on the right; long titles end in "…" */
+.header-container h1 {
+    display: block;
+    max-width: calc(100% - 208px);
+    font-size: clamp(22px, 6vw, 32px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 /* Fills the header's full height; extra classes beat IconButton's size and round shape */
 .btn.icon-btn.header-back-button {
     position: absolute;

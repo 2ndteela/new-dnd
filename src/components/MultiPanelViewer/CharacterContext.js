@@ -1,5 +1,5 @@
 import React, {useContext, createContext, useState, useEffect} from 'react' 
-import { getAllSpells, getAllWeapons } from '../../assets/services'
+import { getAllSpells } from '../../assets/services'
 import { loadCharacter, writeCharacter } from '../../assets/utilities'
 
 export const CharacterContext = createContext()
@@ -7,7 +7,6 @@ export const CharacterContext = createContext()
 export default function CharacterContextProvider({children}) {
     const [ character, setCharacter ] = useState(loadCharacter())
     const [ allSpells, setallSpells ] = useState([])
-    const [ allWeapons, setallWeapons ] = useState([])
 
     useEffect(() => {
         async function doSpells() {
@@ -15,13 +14,7 @@ export default function CharacterContextProvider({children}) {
             setallSpells(s)
         }
 
-        async function doWeapons() {
-            const w = await getAllWeapons()
-            setallWeapons(w)
-        }
-
         doSpells()
-        doWeapons()
     }, [])
 
     function updateCharacter(character) {
@@ -30,7 +23,7 @@ export default function CharacterContextProvider({children}) {
     }
 
     return (
-        <CharacterContext.Provider value={{character, updateCharacter, allSpells, allWeapons}}  >
+        <CharacterContext.Provider value={{character, updateCharacter, allSpells}}  >
             {children}
         </CharacterContext.Provider>
     )

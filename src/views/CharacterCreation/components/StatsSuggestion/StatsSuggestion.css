@@ -1,0 +1,136 @@
+/* Suggested ability scores shown above the creation steps. Primary is bright blue, secondary a muted blue. */
+
+.stats-suggestion {
+  width: 100%;
+  align-items: stretch;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background-color: var(--color-surface-1);
+  padding-bottom: 24px;
+}
+
+.stats-suggestion-header {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  width: 100%;
+}
+
+.stats-suggestion-race {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.stats-suggestion-heading {
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.stats-suggestion-heading span {
+  font-weight: normal;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.stats-suggestion-container {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Equal rows too, so the 3 × 2 phone grid doesn't size each row to its content */
+  grid-auto-rows: 1fr;
+  gap: var(--space-2);
+  width: 100%;
+  padding-top: 8px;
+}
+
+@media screen and (min-width: 768px) {
+  .stats-suggestion-container {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.stat-suggestion {
+  position: relative;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-2);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  background-color: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.stat-suggestion.primary {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent-tint);
+}
+
+.stat-suggestion.secondary {
+  border-color: var(--color-primary);
+}
+
+.stat-suggestion.secondary .stat-suggestion-rank {
+  color: var(--color-accent);
+}
+
+.stat-suggestion-title {
+  /* Leaves room for the rank badge */
+  max-width: calc(100% - 32px);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stat-suggestion-score {
+  font-size: 24px;
+  font-weight: bold;
+  color: var(--color-text-strong);
+}
+
+.stat-suggestion-modifier {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-3);
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--color-text-strong);
+}
+
+.stat-suggestion-bonus {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.stat-suggestion-rank {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  font-size: 18px;
+  color: var(--color-text-strong);
+}
+
+/* Read by screen readers only; the badge says it visually */
+.stat-suggestion-rank-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.stat-suggestion.primary .stat-suggestion-rank,
+.stat-suggestion.primary .stat-suggestion-score {
+  color: var(--color-accent-text);
+}

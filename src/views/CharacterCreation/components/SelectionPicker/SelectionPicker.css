@@ -1,0 +1,234 @@
+/* Shared picker for character creation steps (class, race, …): tabs + details panel + homebrew form */
+
+.creation-step-title {
+  color: var(--color-accent-text);
+  align-items: flex-start;
+}
+
+.picker-status {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  color: var(--color-text);
+}
+
+.picker {
+  width: 100%;
+  /* Flex children default to their content width; without this the tab row stretches the page sideways */
+  min-width: 0;
+  align-items: stretch;
+  border-radius: var(--radius);
+  background-color: var(--color-surface-1);
+  overflow: hidden;
+}
+
+/* ---------- Tabs ---------- */
+
+.picker-tabs {
+  display: flex;
+  flex-direction: row;
+  min-width: 0;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-surface-3);
+  scrollbar-color: var(--color-surface-4) transparent;
+}
+
+.btn.picker-tab {
+  flex-shrink: 0;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 84px;
+  padding: var(--space-3) var(--space-2) 10px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  font-size: 12px;
+  color: var(--color-text);
+}
+
+.btn.picker-tab svg {
+  font-size: 22px;
+}
+
+.btn.picker-tab.selected {
+  border-bottom-color: var(--color-accent);
+  background-color: var(--color-surface-2);
+  color: var(--color-text-strong);
+}
+
+.btn.picker-tab.selected svg {
+  color: var(--color-accent-text);
+}
+
+/* Desktop: all tabs share the row instead of scrolling */
+@media screen and (min-width: 1024px) {
+  .btn.picker-tab {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+/* Homebrew sits apart from the official options */
+.btn.picker-tab.homebrew {
+  margin-left: var(--space-1);
+  border-left: 1px solid var(--color-surface-3);
+}
+
+/* ---------- Panel ---------- */
+
+.picker-panel {
+  width: 100%;
+  padding: var(--space-4);
+  align-items: stretch;
+}
+
+.picker-details {
+  width: 100%;
+  align-items: stretch;
+  gap: var(--space-4);
+}
+
+.picker-hero {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.picker-hero-icon {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background-color: var(--color-brand);
+  color: var(--color-accent-text);
+  font-size: 30px;
+}
+
+.picker-hero-text {
+  min-width: 0;
+  align-items: flex-start;
+}
+
+.picker-hero-name {
+  font-size: 28px;
+  color: var(--color-text-strong);
+}
+
+.picker-hero-sub {
+  display: block;
+  font-size: 14px;
+  color: var(--color-text);
+  text-align: start;
+}
+
+.picker-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.picker-info-card {
+  align-items: stretch;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background-color: var(--color-surface-2);
+}
+
+.picker-info-card.wide {
+  grid-column: 1 / -1;
+}
+
+.picker-info-title {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  align-items: flex-start;
+  padding-bottom: 4px;
+}
+
+.picker-info-body {
+  align-items: stretch;
+  gap: var(--space-2);
+  color: var(--color-text);
+  font-size: 14px;
+  text-align: start;
+}
+
+.picker-info-body p {
+  display: block;
+  margin: 0;
+}
+
+.picker-chips {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.picker-chip {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-3);
+  color: var(--color-text-strong);
+  font-size: 13px;
+}
+
+.picker-muted {
+  color: var(--color-text-muted);
+  font-weight: normal;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.picker-list {
+  display: block;
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.picker-list li {
+  display: list-item;
+  padding-bottom: 2px;
+}
+
+/* ---------- Homebrew form ---------- */
+
+.homebrew-form {
+  width: 100%;
+  align-items: stretch;
+  gap: var(--space-1);
+}
+
+.homebrew-field {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: none;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.homebrew-field legend {
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.homebrew-options {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}

@@ -175,9 +175,11 @@ export const sendForgotPasswordEmail = async (email) => {
     }
 }
 
+const DND_API = 'https://www.dnd5eapi.co/api/2024'
+
 export const searchForSpell = async spell => {
     try {
-        const resp = await fetch(`https://www.dnd5eapi.co/api/spells/${spell}`)
+        const resp = await fetch(`${DND_API}/spells/${spell}`)
         const data = await resp.json()
         return data
     }
@@ -189,7 +191,7 @@ export const searchForSpell = async spell => {
 
 export const getAllSpells = async () => {
     try {
-        const resp = await fetch("https://www.dnd5eapi.co/api/spells")
+        const resp = await fetch(`${DND_API}/spells`)
         const data = await resp.json()
         return data
     }
@@ -200,13 +202,13 @@ export const getAllSpells = async () => {
 
 export const searchForWeapon = async weapon => {
     try {
-        const resp = await fetch(`https://www.dnd5eapi.co/api/equipment/${weapon}`)
+        const resp = await fetch(`${DND_API}/equipment/${weapon}`)
         const data = await resp.json()
 
         if (!data.error)
             return data
 
-        const magicItem = await fetch(`https://www.dnd5eapi.co/api/magic-items/${weapon}`)
+        const magicItem = await fetch(`${DND_API}/magic-items/${weapon}`)
         const magicData = await magicItem.json()
         magicData.isMagic = true
 
@@ -223,7 +225,7 @@ export const searchForWeapon = async weapon => {
 
 export const getAllWeapons = async () => {
     try {
-        const resp = await fetch("https://www.dnd5eapi.co/api/equipment-categories/weapon")
+        const resp = await fetch(`${DND_API}/equipment-categories/weapons`)
         const data = await resp.json()
         return data
     }
@@ -234,7 +236,7 @@ export const getAllWeapons = async () => {
 
 export const getAllClasses = async () => {
     try {
-        const resp = await fetch('https://www.dnd5eapi.co/api/classes')
+        const resp = await fetch(`${DND_API}/classes`)
         const data = await resp.json()
         return data.results
     }
@@ -243,9 +245,40 @@ export const getAllClasses = async () => {
     }
 }
 
+// Fetches every item in a dnd5eapi collection with its full details, in parallel, so pickers
+// render once. Resolves to [{ index, name, ...details }] or rejects if any request fails.
+async function getAllDetails(collection) {
+    const list = await getFromDnd5eApi(`/${collection}`)
+    if (!Array.isArray(list?.results)) throw new Error(`Could not load ${collection}`)
+
+    const details = await Promise.all(list.results.map((item) => getFromDnd5eApi(`/${collection}/${item.index}`)))
+    if (details.some((d) => !d || d.error || !d.name)) throw new Error(`Could not load every item in ${collection}`)
+    return details
+}
+
+// Resolves to the names in a dnd5eapi list endpoint ({ results: [{ index, name, url }] }), or [] if the request fails
+async function getResultNames(endpoint) {
+    try {
+        const resp = await fetch(`${DND_API}${endpoint}`)
+        const data = await resp.json()
+        return Array.isArray(data?.results) ? data.results.map((r) => r.name) : []
+    }
+    catch (error) {
+        console.error(error)
+        return []
+    }
+}
+
+export const getAllLanguages = () => getResultNames('/languages')
+export const getWeaponProperties = () => getResultNames('/weapon-properties')
+export const getWeaponMasteries = () => getResultNames('/weapon-mastery-properties')
+
+export const getAllClassDetails = () => getAllDetails('classes')
+export const getAllSpeciesDetails = () => getAllDetails('species')
+
 export const getFromDnd5eApi = async (endpoint) => {
     try {
-        const resp = await fetch(`https://www.dnd5eapi.co/api/2014${endpoint}`)
+        const resp = await fetch(`${DND_API}${endpoint}`)
         const data = await resp.json()
         return data
     }
@@ -256,7 +289,7 @@ export const getFromDnd5eApi = async (endpoint) => {
 
 export const getMonsterFromIndex = async (index) => {
     try {
-        const resp = await fetch(`https://www.dnd5eapi.co/api/2014/monsters/${index}`)
+        const resp = await fetch(`${DND_API}/monsters/${index}`)
         const data = await resp.json()
         return data
     }

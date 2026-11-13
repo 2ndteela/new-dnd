@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import './Input.css'
 import Button from '../Button/Button'
 
@@ -18,7 +18,12 @@ export default function Input(props) {
         label,
         fillHeight,
         disabled,
+        suggestions,
     } = props
+
+    // Optional datalist: the browser suggests these as the user types, but any text is allowed
+    const listId = useId()
+    const hasSuggestions = Array.isArray(suggestions) && suggestions.length > 0
 
     function handleInput(val) {
         if (idx !== undefined)
@@ -70,9 +75,9 @@ export default function Input(props) {
     if (add) {
         return (
             <div className="styled-input add" >
-                <Button variant='ghost' aria-label={`Decrease ${label || ''}`.trim()} onClick={dec}>-</Button>
-                <input onChange={(e) => handleInput(e.target.value, field)} type="number" value={val} ></input>
-                <Button variant='ghost' aria-label={`Increase ${label || ''}`.trim()} onClick={inc}>+</Button>
+                <Button variant='ghost' aria-label={`Decrease ${label || ''}`.trim()} onClick={dec} disabled={disabled}>-</Button>
+                <input aria-label={label} onChange={(e) => handleInput(e.target.value, field)} type="number" value={val} readOnly={disabled} ></input>
+                <Button variant='ghost' aria-label={`Increase ${label || ''}`.trim()} onClick={inc} disabled={disabled}>+</Button>
                 <span>{label}</span>
             </div>
         )
@@ -82,8 +87,13 @@ export default function Input(props) {
         <div className="styled-input" autoComplete={label === 'Email' ? 'username' : ''} >
             {disabled ?
                 <div className='text-field-standin'>{val}</div> :
-                <input onChange={(e) => handleInput(e.target.value, field)} value={val} ></input>
+                <input aria-label={label} list={hasSuggestions ? listId : undefined} onChange={(e) => handleInput(e.target.value, field)} value={val} ></input>
             }
+            {hasSuggestions && (
+                <datalist id={listId}>
+                    {suggestions.map((s) => <option key={s} value={s} />)}
+                </datalist>
+            )}
             <span>{label}</span>
         </div>
     )

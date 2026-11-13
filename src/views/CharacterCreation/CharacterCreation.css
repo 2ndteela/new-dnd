@@ -1,68 +1,312 @@
-#class-table {
-    display: flex;
-    flex-direction: column;
-    background-color: var(--color-surface-1);
-    width: calc(100vw - 32px);
-    max-width: 960px;
-}
+/* Editable character sheet: identity row on top, abilities beside skills on desktop, stacked on phones. */
 
-#class-options {
-    display: flex;
-    flex-direction: row;
-    overflow-x: scroll;
-    width: calc(100vw - 48px);
-    max-width: 960px;
-}
-
-#class-options span {
-    width: 100px;
-    padding: 8px;
-    align-items: center;
-}
-
-.selected-class {
-    background-color: var(--color-surface-2);
-    color: var(--color-white);
-}
-
-#class-description {
-    padding: 8px;
+.character-sheet {
+    /* Without a width the wrapper shrinks to its content and pushes phones sideways */
     width: 100%;
+    min-width: 0;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-4);
+    align-items: stretch;
+    gap: var(--space-4);
 }
 
-#class-description h3, #class-description h4 {
-    font-weight: 300;
-    width: 100%;
-    align-items: flex-start;
+.character-sheet h3 {
+    margin: 0 0 var(--space-2);
+    color: var(--color-accent-text);
+    align-self: flex-start;
 }
 
-#class-description span {
-    width: 100%;
-    align-items: flex-start;
+/* Floating labels, matching .styled-input span */
+.sheet-number label,
+.sheet-text label {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    padding: 0 4px;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--color-text-strong);
 }
 
-.class-detail {
-    width: 100%;
-    padding-bottom: 16px;
-}
-.class-page {
-    align-items: flex-start;
-    min-height: unset;
+.sheet-number input::placeholder,
+.sheet-skill-input::placeholder {
+    color: var(--color-text-muted);
 }
 
-.class-empty {
-    padding: 16px;
-    font-weight: 300;
-}
-
-.creation-nav {
+/* Section title with a hint or control on the right */
+.sheet-section-header {
     flex-direction: row;
     justify-content: space-between;
-    width: 100%;
-    padding: 0 16px 16px;
+    align-items: baseline;
+    gap: var(--space-2);
 }
 
-/* Raw buttons used to space themselves with an 8px right margin */
-.stat-line-options {
-    gap: 8px;
+/* Skills header: title block and sort button centred against each other */
+.sheet-skills .sheet-section-header {
+    align-items: center;
+    margin-bottom: var(--space-3);
+}
+
+/* Title with a hint underneath, e.g. Skills / Proficiency bonus */
+.sheet-section-title {
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.sheet-section-title h3 {
+    margin: 0;
+}
+
+.sheet-toggle {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: 12px;
+    color: var(--color-text);
+    cursor: pointer;
+}
+
+.sheet-toggle .sheet-checkbox {
+    width: 14px;
+    height: 14px;
+}
+
+/* Identity: name, class, level */
+
+.sheet-identity {
+    display: flex;
+    gap: 0 var(--space-2);
+    align-items: start;
+    padding: var(--space-4);
+    border-radius: var(--radius);
+    background-color: var(--color-surface-1);
+}
+
+@media screen and (min-width: 1024px) {
+    .sheet-identity {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 0 var(--space-4);
+    }
+}
+
+/* Body: abilities + skills */
+
+.sheet-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+}
+
+@media screen and (min-width: 1024px) {
+    .sheet-body {
+        grid-template-columns: 280px minmax(0, 1fr);
+    }
+}
+
+/* Left column on desktop: abilities with languages under them */
+.sheet-side,
+.sheet-main {
+    min-width: 0;
+    align-items: stretch;
+    gap: var(--space-4);
+}
+
+/* Weapons and armour share the row under skills, half its width each on desktop */
+.sheet-loadout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+}
+
+@media screen and (min-width: 1024px) {
+    .sheet-loadout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.sheet-abilities,
+.sheet-languages,
+.sheet-skills,
+.weapons-loadout {
+    min-width: 0;
+    align-items: stretch;
+    padding: var(--space-4);
+    border-radius: var(--radius);
+    background-color: var(--color-surface-1);
+}
+
+.sheet-ability-list,
+.sheet-skill-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    align-items: stretch;
+}
+
+/* Abilities: two per row on phones, one column beside skills on desktop */
+.sheet-ability-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+@media screen and (min-width: 1024px) {
+    .sheet-ability-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.sheet-ability {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    border-radius: var(--radius);
+    background-color: var(--color-surface-2);
+    transition: box-shadow .15s;
+}
+
+/* Ring matches the highlighted skills so it's clear which ability is driving them */
+.sheet-ability-active {
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.btn.icon-btn.sheet-ability-highlight {
+    color: var(--color-text-muted);
+}
+
+.btn.icon-btn.sheet-ability-highlight[aria-pressed='true'] {
+    color: var(--color-accent);
+    background-color: var(--color-accent-tint);
+}
+
+.sheet-ability-highlight-spacer {
+    flex-shrink: 0;
+    width: 28px;
+}
+
+.sheet-ability .styled-input {
+    margin-bottom: 0;
+}
+
+.sheet-ability-mod {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    justify-content: center;
+    border-radius: var(--radius);
+    background-color: var(--color-surface-4);
+    color: var(--color-text-strong);
+    font-size: 20px;
+    font-weight: bold;
+}
+
+/* Skills */
+
+
+.sheet-hint {
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+.sheet-skill-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1) var(--space-4);
+}
+
+@media screen and (min-width: 1024px) {
+    .sheet-skill-list-flat {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Grouped by ability: one column of groups on phones, two on desktop */
+.sheet-skill-groups {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+}
+
+@media screen and (min-width: 1024px) {
+    .sheet-skill-groups {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.sheet-skill-group {
+    min-width: 0;
+    align-items: stretch;
+    gap: var(--space-1);
+}
+
+.sheet-skill-group-title {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-text-strong);
+    align-self: flex-start;
+}
+
+.sheet-skill {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius);
+    background-color: var(--color-surface-2);
+    transition: background-color .15s, box-shadow .15s;
+}
+
+/* Skills driven by the hovered/focused ability. Inset ring so the row doesn't shift. */
+.sheet-skill-highlight {
+    background-color: var(--color-accent-tint);
+    box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.sheet-skill-highlight .sheet-skill-name {
+    color: var(--color-text-strong);
+}
+
+.sheet-checkbox {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--color-accent);
+    cursor: pointer;
+}
+
+.sheet-skill-input {
+    flex-shrink: 0;
+    width: 56px;
+    padding: var(--space-1);
+    border: none;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface-3);
+    color: var(--color-text-strong);
+    font-size: 16px;
+    text-align: center;
+}
+
+.sheet-skill-name {
+    flex: 1;
+    min-width: 0;
+    align-items: flex-start;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.sheet-skill-base {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+/* Languages: ChipSelect brings its own 8px bottom margin; the section padding already spaces it */
+.sheet-languages .chip-select {
+    margin-bottom: 0;
 }

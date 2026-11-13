@@ -1,0 +1,39 @@
+.die-icon {
+    display: block;
+    flex-shrink: 0;
+    overflow: visible;
+}
+
+.die-icon rect,
+.die-icon polygon,
+.die-icon circle {
+    fill: var(--color-accent-tint);
+    stroke: currentColor;
+    stroke-width: 6;
+    stroke-linejoin: round;
+}
+
+.die-icon-filled rect,
+.die-icon-filled polygon,
+.die-icon-filled circle {
+    fill: var(--color-accent);
+    stroke: var(--color-accent);
+}
+
+/* Matches the surface the icon sits on (inputs, flat buttons) so the number reads as cut out */
+.die-icon.die-icon-filled text {
+    fill: var(--die-icon-knockout, var(--color-surface-3));
+}
+
+.die-icon-empty rect {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-dasharray: 14 10;
+}
+
+.die-icon text {
+    fill: currentColor;
+    font-weight: bold;
+    text-anchor: middle;
+    dominant-baseline: central;
+}

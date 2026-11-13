@@ -70,6 +70,7 @@ export function toDbEncounter({ name, entries, turnNumber, round, currentId }) {
     turnNumber,
     round,
     currentTurnId: currentId ?? null,
+    updatedAt: Date.now(),
     monsters: ofType('monster').map((e) => ({
       id: e.id,
       name: e.name,
@@ -141,6 +142,7 @@ export function summarizeEncounter(key, record) {
     name: record.name,
     turnNumber: record.turnNumber || 0,
     round: record.round || 1,
+    updatedAt: record.updatedAt || 0,
     counts: {
       characters: (record.characters || []).length,
       monsters: (record.monsters || []).length,

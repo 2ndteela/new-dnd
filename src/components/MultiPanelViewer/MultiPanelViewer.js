@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react"
-import Fight from '../../views/Fight/Fight'
-import Pack from '../../views/Pack/Pack'
-import Skills from '../../views/Skills/Skills'
-import Spells from '../../views/Spells/Spells'
+import Fight from '../../views/PanelPages/Fight/Fight'
+import Pack from '../../views/PanelPages/Pack/Pack'
+import Skills from '../../views/PanelPages/Skills/Skills'
+import Spells from '../../views/PanelPages/Spells/Spells'
 import './MultiPanelViewer.css'
 import SideNav from "../SideNav/SideNav"
 import BottomNav from "../BottomNav/BottomNav"

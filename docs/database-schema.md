@@ -64,12 +64,17 @@ Every field is optional in practice. The object starts as the defaults below and
 | Field | Type | Notes |
 |---|---|---|
 | `name` | string | |
-| `class` | string | Free text |
-| `race` | string | Free text |
+| `class` | string | Derived from `classes` by the creation sheet, e.g. `"Rogue (Thief) 3 / Wizard 2"`. Still free text when edited later on the sheet |
+| `classes` | `[{ id, name, subclass, level }]` | One row per class from the creation sheet. `name` and `subclass` are SRD names or custom text (`subclass` is `''` when not chosen); `level` is the levels taken in it (number, or `''` when cleared). Older characters may hold plain strings here, which are ignored |
+| `homebrewClass` | object \| null | Only for homebrew classes: `{ name, hitDie (int), savingThrows (["WIS", "INT"]), spellcasting ("INT" or ""), proficiencies (["Light Armor", "Bone Armor"]; SRD names or custom text), skills (["Arcana", "History"]), features }`. Any number of saving throws. `null` when an SRD class is chosen |
+| `spellcastingAbility` | string | Set by the class step: `"CHA"`, `"INT"`, … or `""` for non-casters. Decides whether creation shows the Spells step |
+| `homebrewRace` | object \| null | Only for homebrew races: `{ name, size, speed (int), plusTwo, plusOne ("STR"…), languages, traits }`. `null` when an SRD race is chosen |
+| `raceAbilityBonuses` | `[{ ability, bonus }]` | Set by the race step, e.g. `[{ "ability": "STR", "bonus": 2 }]`. For the stats step to apply |
+| `race` | string | Race name. Set by the race step of character creation (an SRD race or the homebrew name); also sets `speed` |
 | `alignment` | string | |
 | `background` | string | |
-| `languages` | string | Free text, not a list |
-| `level` | number \| string | Also drives hit dice recovery on long rest |
+| `languages` | string | Free text, not a list. The creation sheet edits it as chips, split on commas and saved back joined with `", "` |
+| `level` | number \| string | Total character level. The creation sheet writes the sum of `classes[].level`. Also drives hit dice recovery on long rest |
 | `exp` | number \| string | |
 | `backStory` | string | |
 | `characterNotes` | string | |
@@ -81,6 +86,7 @@ Every field is optional in practice. The object starts as the defaults below and
 | `strength`, `dex`, `const`, `intelligence`, `wisdom`, `charisma` | number | Scores. Defaulted to 10 by `Skills` if missing. |
 | `strSave`, `dexSave`, `conSave`, `intSave`, `wisSave`, `charSave` | number | Save bonuses. Defaulted to 0. |
 | `acrobatics`, `aniHand`, `arcana`, `athletics`, `deception`, `history`, `insight`, `intim`, `invest`, `med`, `nature`, `perception`, `perform`, `persuasion`, `religion`, `soh`, `stealth`, `survival` | number | Skill bonuses. Seeded from the ability modifier, then user-editable. Field names come from `skillList()` in `utilities.js`. |
+| `skillProficiencies` | string[] | Skill field names (`['stealth', 'arcana']`) marked proficient on the creation sheet. Adds the proficiency bonus to that skill's suggested value; stored skill bonuses are never recalculated |
 | `abilities` | `Ability[]` | Features/traits |
 
 `Ability`:
@@ -190,6 +196,7 @@ Managed by `src/components/InitiativeTracker/useInitiative.js`. Conversion to an
   turnNumber: int,           // 0 = not started (setup). Set to 1 on start, then +1 per Next, -1 per Previous (min 1)
   round: int,                // Shown as "Round N"; increments when Next wraps past the end of the order
   currentTurnId: string,     // id of the entry whose turn it is; absent before start
+  updatedAt: int,            // ms timestamp of the last save; the home page lists the most recent encounters first
   monsters: Monster[],
   events: Event[],
   characters: EncounterCharacter[]
