@@ -1,4 +1,5 @@
-/* Editable character sheet: identity row on top, abilities beside skills on desktop, stacked on phones. */
+/* Editable character sheet: identity card (name, classes, languages) on top, then abilities across the top of skills,
+   then the loadout. */
 
 .character-sheet {
     /* Without a width the wrapper shrinks to its content and pushes phones sideways */
@@ -90,30 +91,15 @@
     }
 }
 
-/* Body: abilities + skills */
+/* Body: abilities, skills, loadout, spells stacked full width */
 
 .sheet-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-    align-items: start;
-}
-
-@media screen and (min-width: 1024px) {
-    .sheet-body {
-        grid-template-columns: 280px minmax(0, 1fr);
-    }
-}
-
-/* Left column on desktop: abilities with languages under them */
-.sheet-side,
-.sheet-main {
     min-width: 0;
     align-items: stretch;
     gap: var(--space-4);
 }
 
-/* Weapons and armour share the row under skills, half its width each on desktop */
+/* Weapons and armour share the row under skills, half its width each on desktop; spells span the row below */
 .sheet-loadout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -128,9 +114,10 @@
 }
 
 .sheet-abilities,
-.sheet-languages,
 .sheet-skills,
-.weapons-loadout {
+.weapons-loadout,
+.armour-loadout,
+.sheet-spells {
     min-width: 0;
     align-items: stretch;
     padding: var(--space-4);
@@ -146,16 +133,32 @@
     align-items: stretch;
 }
 
-/* Abilities: two per row on phones, one column beside skills on desktop */
+/* Abilities: two per row on phones, three on tablets, one row of six on desktop */
 .sheet-ability-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2);
 }
 
+@media screen and (min-width: 640px) {
+    .sheet-ability-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
 @media screen and (min-width: 1024px) {
     .sheet-ability-list {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    /* Six across is too narrow for score, modifier and button side by side: score on top, the rest centred under it */
+    .sheet-ability {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .sheet-ability .styled-input {
+        flex: 1 1 100%;
     }
 }
 
@@ -306,7 +309,7 @@
     font-size: 12px;
     color: var(--color-text-muted);
 }
-/* Languages: ChipSelect brings its own 8px bottom margin; the section padding already spaces it */
-.sheet-languages .chip-select {
+/* Languages: ChipSelect brings its own 8px bottom margin; the card padding already spaces it */
+.sheet-identity .chip-select {
     margin-bottom: 0;
 }

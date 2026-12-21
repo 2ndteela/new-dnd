@@ -10,7 +10,11 @@ jest.mock('../../assets/services', () => ({
   getAllWeapons: async () => ({ equipment: [] }),
   searchForWeapon: async () => null,
   getWeaponProperties: async () => [],
-  getWeaponMasteries: async () => []
+  getWeaponMasteries: async () => [],
+  getAllArmor: async () => [],
+  getAllSpells: async () => ({ results: [] }),
+  searchForSpell: async () => null,
+  getFromDnd5eApi: async () => null
 }))
 
 test('every sheet field is editable and saves to the character, with suggestions shown as guidance', async () => {

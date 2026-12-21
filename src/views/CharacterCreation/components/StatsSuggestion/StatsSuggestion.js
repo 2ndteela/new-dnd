@@ -1,7 +1,7 @@
 import React from 'react'
 import { TbCircleNumber1Filled, TbCircleNumber2Filled } from 'react-icons/tb'
 import { useLocalValue } from '../../../../assets/storage'
-import { ABILITIES } from '../SelectionPicker/SelectionPicker'
+import { ABILITIES } from '../../../../assets/abilities'
 import './StatsSuggestion.css'
 import StatBox from '../../../../components/StatBox/StatBox'
 
@@ -69,7 +69,7 @@ export default function StatsSuggestion() {
         <span className='stats-suggestion-race'>{race ? `${race} bonuses included` : 'No race selected'}</span>
       </div>
       <div className='stats-suggestion-container'>
-        {ABILITIES.map(([abbr, name]) => {
+        {ABILITIES.map(({ abbr, label: name }) => {
           const rank = RANKS[priority.indexOf(abbr)]
           // Blank until the class step picks a priority
           const total = scores[abbr] && scores[abbr] + bonusFor(abbr)

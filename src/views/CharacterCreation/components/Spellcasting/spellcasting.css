@@ -1,0 +1,183 @@
+.spellcasting {
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+.spellcasting .styled-input {
+  margin-bottom: 0;
+}
+
+.spellcasting-stats select {
+  width: 100%;
+  border: none;
+  background-color: transparent;
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+.spellcasting-stats,
+.spellcasting-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-2);
+}
+
+/* Same divider + small caps title as the weapon and armor sections */
+.spellcasting-section {
+  align-items: stretch;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.spellcasting-section-title {
+  align-self: flex-start;
+  margin: 0;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--color-accent-text);
+}
+
+.spellcasting-slot-actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.spellcasting-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.spellcasting-item {
+  align-items: stretch;
+  border-radius: var(--radius);
+  background-color: var(--color-surface-2);
+}
+
+.spellcasting-item.expanded {
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+}
+
+.spellcasting-item.expanded > .spell-form {
+  padding: 0 var(--space-3);
+}
+
+.spellcasting-summary {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  padding-right: var(--space-2);
+}
+
+/* Whole summary is the expand/collapse target; overrides the legacy raw-button look from index.css */
+.spellcasting-summary button.spellcasting-toggle {
+  flex: 1;
+  min-width: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius);
+  background-color: transparent;
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: normal;
+  text-align: start;
+}
+
+.spellcasting-summary button.spellcasting-toggle:hover,
+.spellcasting-summary button.spellcasting-toggle:focus-visible {
+  background-color: var(--color-surface-3);
+}
+
+.spellcasting-text {
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.spellcasting-name {
+  font-weight: bold;
+  color: var(--color-text-strong);
+}
+
+.spellcasting-detail {
+  font-size: 13px;
+}
+
+.spell-form {
+  align-items: stretch;
+  gap: var(--space-3);
+}
+
+/* Name leads the form, so it reads a step larger than the fields under it */
+.spell-form > .styled-input:first-child input {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--color-text-strong);
+}
+
+.spell-form-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.spell-form-row > .styled-input {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.spell-form-row select {
+  width: 100%;
+  border: none;
+  background-color: transparent;
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+.spell-form-checks {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.spell-form-check {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.spell-form-actions {
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* The new-spell form's Clear and Save split the row */
+.spellcasting-section > .spell-form .spell-form-actions > .btn {
+  flex: 1;
+}
+
+/* Sets the unsaved draft apart from the saved list above it */
+.spellcasting-section .spellcasting-new-title {
+  align-self: stretch;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+/* Sized to its text in the card's bottom-right corner */
+.spellcasting-add {
+  align-self: flex-end;
+}

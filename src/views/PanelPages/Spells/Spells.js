@@ -6,6 +6,7 @@ import { useCharacterContext } from '../../../components/MultiPanelViewer/Charac
 import './style.css'
 import { MdArrowDropDown, MdArrowDropUp, MdClose } from 'react-icons/md';
 import {searchForSpell} from '../../../assets/services'
+import { spellFromHandbook, spellModifier, spellcastingAbility } from '../../../assets/spells'
 import Button from '../../../components/Button/Button';
 import IconButton from '../../../components/IconButton/IconButton';
 
@@ -95,33 +96,7 @@ export default function Spells({editMode}) {
 
     function addNewSpellToBook(spell) {
         const char = {...character}
-        const newSpell = {
-            name: spell.name,
-            level: spell.level,
-            range: spell.range,
-            description: spell.description,
-            con: spell.concentration,
-            somatic: spell.components.indexOf('S') > -1,
-            vocal: spell.components.indexOf('V') > -1,
-            duration: spell.duration,
-            castingTime: spell.casting_time,
-        }
-
-        if(spell?.damage?.damage_at_slot_level) {
-            const keys = Object.keys(spell.damage.damage_at_slot_level)
-            newSpell.damage = spell.damage.damage_at_slot_level[keys[0]]
-            
-            if(keys.length > 1)
-                newSpell.description += '\n\nAt higher levels:'
-
-            for(let i = 1; i < keys.length; i++)
-                newSpell.description = `${newSpell.description}${i !== 1 ? ', ': ' '} ${keys[i]}: ${spell.damage.damage_at_slot_level[keys[i]]}`
-
-        }
-
-        // 2024 spells describe scaling in text rather than per-slot damage
-        if(spell.higher_level)
-            newSpell.description += `\n\nUsing a Higher-Level Spell Slot: ${spell.higher_level}`
+        const newSpell = spellFromHandbook(spell)
         setSelectedSpell('')
         setHandbookSpellSearch('')
         char.spells.push(newSpell)
@@ -184,12 +159,12 @@ export default function Spells({editMode}) {
         <div id="spells-container">
                 <div id="spells-list-container">
                     {
-                        (editMode || character.spellSave || character.spellAtk || character.spellMod) && 
+                        (editMode || character.spellSave || character.spellAtk || spellModifier(character)) && 
                         <div className='spell-casting-stats'>
                             <div className='full-width-row three-items'>
                                 { editMode && <Input label="Spell Save DC" add val={character.spellSave} field='spellSave' onUpdate={updateValue} /> }
                                 { editMode && <Input label="Spell Atk Bonus" add val={character.spellAtk} field='spellAtk' onUpdate={updateValue} /> }
-                                { editMode && <Input label="Spell Modifier" val={character.spellMod} field='spellMod' onUpdate={updateValue} />}
+                                { editMode && <Input label="Spell Modifier" val={spellModifier(character)} field='spellMod' onUpdate={updateValue} disabled={Boolean(spellcastingAbility(character))} />}
                                 {!editMode &&  
                                     (<div className='input-look-alike'>
                                         <div>Spell Save DC</div>
@@ -205,7 +180,7 @@ export default function Spells({editMode}) {
                                 {!editMode &&  
                                     (<div className='input-look-alike'>
                                         <div>Spell Modifier</div>
-                                        <div>{character.spellMod ? character.spellMod : '-'}</div>
+                                        <div>{spellModifier(character) ?? '-'}</div>
                                     </div>)
                                 }
                             </div>

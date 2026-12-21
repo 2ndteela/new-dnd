@@ -13,9 +13,9 @@ import {
 } from '../../../../../assets/weapons'
 
 // Edits one weapon (format in assets/weapons.js). Holds its own draft; onSubmit gets the cleaned-up weapon.
-// initial: a saved weapon to edit, or omitted for a new one. onCancel: optional, shows a Cancel button.
+// initial: a saved weapon to edit, or omitted for a new one. onCancel: optional, shows a button labelled cancelLabel.
 // Typing an SRD weapon's exact name fills the form from dnd5eapi; every field stays editable after.
-export default function WeaponForm({ label, initial, submitLabel, onSubmit, onCancel, character, profBonus }) {
+export default function WeaponForm({ label, initial, submitLabel, onSubmit, onCancel, cancelLabel = 'Cancel', character, profBonus }) {
   const id = useId()
   const { weapons: catalog, properties: propertyNames, masteries: masteryNames, getWeaponDetails } = useWeaponData()
   const [draft, setDraft] = useState(() => (initial ? editableWeapon(initial) : newWeapon()))
@@ -187,7 +187,7 @@ export default function WeaponForm({ label, initial, submitLabel, onSubmit, onCa
       </section>
 
       <div className='weapons-form-actions'>
-        {onCancel && <Button variant='outline' onClick={onCancel}>Cancel</Button>}
+        {onCancel && <Button variant='outline' onClick={onCancel}>{cancelLabel}</Button>}
         <Button onClick={() => onSubmit(finalizeWeapon(draft, character, profBonus))} disabled={!canSubmit}>
           {submitLabel}
         </Button>

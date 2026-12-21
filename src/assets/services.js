@@ -234,6 +234,12 @@ export const getAllWeapons = async () => {
     }
 }
 
+// Resolves to [{ index, name, url }] for every armor and shield, or [] if the request fails
+export const getAllArmor = async () => {
+    const data = await getFromDnd5eApi('/equipment-categories/armor')
+    return Array.isArray(data?.equipment) ? data.equipment : []
+}
+
 export const getAllClasses = async () => {
     try {
         const resp = await fetch(`${DND_API}/classes`)

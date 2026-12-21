@@ -57,7 +57,7 @@ export default function Input(props) {
             <div className={fillHeight === true ? "styled-input fill-height" : "styled-input"} >
                 {disabled ?
                     <div className='textarea-standin'>{val}</div> :
-                    <textarea onChange={(e) => handleInput(e.target.value, field)} value={val} ></textarea>
+                    <textarea aria-label={label} onChange={(e) => handleInput(e.target.value, field)} value={val} ></textarea>
                 }
                 <span>{label}</span>
             </div>

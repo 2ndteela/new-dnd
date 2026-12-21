@@ -116,9 +116,16 @@
   gap: var(--space-2);
 }
 
-/* The new-weapon form has a single action, so it spans the row */
-.weapons > .weapons-form .weapons-form-actions > .btn:only-child {
+/* The new-weapon form's Clear and Save split the row */
+.weapons > .weapons-form .weapons-form-actions > .btn {
   flex: 1;
+}
+
+/* Sets the unsaved draft apart from the saved list above it */
+.weapons-new-title {
+  align-self: stretch;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
 }
 
 .weapons-section-add {
@@ -189,4 +196,9 @@
 
 .weapons-range > .icon-btn {
   align-self: center;
+}
+
+/* Sized to its text in the card's bottom-right corner */
+.weapons-add {
+  align-self: flex-end;
 }

@@ -277,7 +277,10 @@ function setup(character) {
 }
 
 // Waits for the weapon list to load, then types a name; the exact match fills the form
+const openNewWeapon = () => userEvent.click(screen.getByRole('button', { name: /add weapon/i }))
+
 async function pickWeapon(name) {
+  if (!screen.queryByRole('group', { name: 'New weapon' })) openNewWeapon()
   // The name field only becomes a combobox once the weapon list has loaded
   const nameInput = await screen.findByRole('combobox', { name: 'Name' })
   await waitFor(() => expect([...nameInput.list.options].map((o) => o.value)).toContain(name))
@@ -325,7 +328,7 @@ test('User can select a weapon (Long Sword) from the suggestions and it auto fil
   userEvent.click(group('Damage modifier').getByRole('button', { name: 'Increase Damage modifier' }))
   expect(group('Damage modifier').getByLabelText('Damage modifier')).toHaveValue(4)
 
-  userEvent.click(screen.getByRole('button', { name: /add weapon/i }))
+  userEvent.click(screen.getByRole('button', { name: 'Save weapon' }))
   expect(onChange).toHaveBeenLastCalledWith([
     expect.objectContaining({
       name: 'Longsword',
@@ -339,7 +342,9 @@ test('User can select a weapon (Long Sword) from the suggestions and it auto fil
   ])
   expect(within(screen.getByRole('list', { name: 'Weapons' })).getByText('Longsword')).toBeInTheDocument()
   expect(screen.getByText(/1d8 \+ 4 Slashing \(1d10 two-handed\)/)).toBeInTheDocument()
-  // the form resets for the next weapon
+  // saving closes the form; the next Add weapon starts empty
+  expect(screen.queryByRole('group', { name: 'New weapon' })).not.toBeInTheDocument()
+  openNewWeapon()
   expect(screen.getByRole('combobox', { name: 'Name' })).toHaveValue('')
 })
 
@@ -381,6 +386,7 @@ test('Ranged weapon (short bow) auto fill', async () => {
 test('Custom weapon with bonus damage dice of other types', async () => {
   // STR +3
   const { onChange } = setup({ strength: 16, dex: 10 })
+  openNewWeapon()
   await screen.findByRole('combobox', { name: 'Name' })
 
   userEvent.type(screen.getByRole('combobox', { name: 'Name' }), 'Soulfire Blade')
@@ -401,7 +407,7 @@ test('Custom weapon with bonus damage dice of other types', async () => {
   // a bonus row with no die is dropped on save
   userEvent.click(screen.getByRole('button', { name: /add bonus damage/i }))
 
-  userEvent.click(screen.getByRole('button', { name: /add weapon/i }))
+  userEvent.click(screen.getByRole('button', { name: 'Save weapon' }))
   const [saved] = onChange.mock.lastCall[0]
   expect(saved.bonusDamage).toEqual([
     { count: 1, sides: 4, type: 'Fire' },
@@ -416,9 +422,9 @@ test('A saved weapon can be expanded, edited and saved in place, or the edit can
   // STR +3
   const { onChange } = setup({ strength: 16, dex: 10 })
   await pickWeapon('Longsword')
-  userEvent.click(screen.getByRole('button', { name: /add weapon/i }))
+  userEvent.click(screen.getByRole('button', { name: 'Save weapon' }))
   await pickWeapon('Dagger')
-  userEvent.click(screen.getByRole('button', { name: /add weapon/i }))
+  userEvent.click(screen.getByRole('button', { name: 'Save weapon' }))
   const [longsword, dagger] = onChange.mock.lastCall[0]
 
   // expanding loads the saved weapon into its own form
@@ -454,4 +460,17 @@ test('A saved weapon can be expanded, edited and saved in place, or the edit can
   expect(onChange).toHaveBeenCalledTimes(calls)
   userEvent.click(screen.getByRole('button', { name: 'Edit Dagger' }))
   expect(within(within(screen.getByRole('group', { name: 'Edit Dagger' })).getByRole('group', { name: 'Base' })).getByLabelText('Dice')).toHaveValue(1)
+})
+
+test('No form shows until Add weapon, and Clear closes it without saving anything', async () => {
+  const { onChange } = setup({ strength: 16, dex: 10 })
+  expect(screen.queryByRole('group', { name: 'New weapon' })).not.toBeInTheDocument()
+
+  await pickWeapon('Longsword')
+  userEvent.click(within(screen.getByRole('group', { name: 'New weapon' })).getByRole('button', { name: 'Clear' }))
+  expect(screen.queryByRole('group', { name: 'New weapon' })).not.toBeInTheDocument()
+  expect(onChange).not.toHaveBeenCalled()
+
+  openNewWeapon()
+  expect(screen.getByRole('combobox', { name: 'Name' })).toHaveValue('')
 })

@@ -6,9 +6,13 @@ import ClassTable from './components/ClassTable/ClassTable'
 import SkillSortMenu from './components/SkillSortMenu/SkillSortMenu'
 import ChipSelect from '../../components/ChipSelect/ChipSelect'
 import IconButton from '../../components/IconButton/IconButton'
+import CollapsibleCard from '../../components/CollapsibleCard/CollapsibleCard'
 import { PiTreeViewThin } from 'react-icons/pi'
 import { getAllLanguages } from '../../assets/services'
 import Weapons from './components/Weapons/Weapons'
+import Armor from './components/Armor/Armor'
+import Spellcasting from './components/Spellcasting/Spellcasting'
+import { armorClass, newArmor } from '../../assets/armor'
 import { ABILITIES, modifierOf, signed, toNumber } from '../../assets/abilities'
 
 // A single editable character sheet. Every field takes whatever the user types;
@@ -17,6 +21,9 @@ import { ABILITIES, modifierOf, signed, toNumber } from '../../assets/abilities'
 const SKILLS = skillList()
 // `languages` is stored as free text (the history page edits it as a string), so chips round-trip through ", "
 const splitLanguages = (text) => String(text || '').split(/[,\n]/).map((l) => l.trim()).filter(Boolean)
+
+// "3 weapons" / "1 spell" for a collapsed card
+const countOf = (list, noun) => `${(list || []).length} ${noun}${(list || []).length === 1 ? '' : 's'}`
 
 const SKILL_ORDERS = [{ value: 'a-z', label: 'A - Z' }, { value: 'ability', label: 'By ability' }]
 
@@ -137,112 +144,109 @@ export default function CharacterCreation() {
       <section className='sheet-identity' aria-label='Identity'>
         <TextField label='Name' value={character.name} onChange={set('name')} />
         <ClassTable />
+        <ChipSelect
+          label='Languages'
+          values={splitLanguages(character.languages)}
+          suggestions={languages}
+          allowCustomInput
+          onChange={(list) => update({ languages: list.join(', ') })}
+        />
       </section>
 
       <div className='sheet-body'>
-        <div className='sheet-side'>
-          <section className='sheet-abilities' aria-labelledby='sheet-abilities-title'>
-            <div className='sheet-section-header'>
-              <h3 id='sheet-abilities-title'>Ability scores</h3>
-              <label className='sheet-toggle'>
-                <input
-                  type='checkbox'
-                  className='sheet-checkbox'
-                  checked={linkSkills}
-                  onChange={(e) => setLinkSkills(e.target.checked)}
-                />
-                Update skills
-              </label>
+        <section className='sheet-abilities' aria-labelledby='sheet-abilities-title'>
+          <div className='sheet-section-header'>
+            <h3 id='sheet-abilities-title'>Ability scores</h3>
+            <label className='sheet-toggle'>
+              <input
+                type='checkbox'
+                className='sheet-checkbox'
+                checked={linkSkills}
+                onChange={(e) => setLinkSkills(e.target.checked)}
+              />
+              Update skills
+            </label>
+          </div>
+          <ul className='sheet-ability-list'>
+            {ABILITIES.map((a) => {
+              const mod = modifierOf(character[a.field])
+              return (
+                <li key={a.field} className={a.base === activeBase ? 'sheet-ability sheet-ability-active' : 'sheet-ability'}>
+                  <NumberField label={a.label} value={character[a.field]} onChange={(value) => setAbility(a, value)} placeholder='10' />
+                  <span className='sheet-ability-mod' aria-label={`${a.label} modifier`}>
+                    {mod === null ? '–' : signed(mod)}
+                  </span>
+                  {SKILLS.some((s) => s.base === a.base) ? (
+                    <IconButton
+                      size='sm'
+                      label={`Highlight ${a.label} skills`}
+                      aria-pressed={pinnedBase === a.base}
+                      className='sheet-ability-highlight'
+                      onMouseEnter={() => setHoveredBase(a.base)}
+                      onMouseLeave={() => setHoveredBase(null)}
+                      onFocus={() => setHoveredBase(a.base)}
+                      onBlur={() => setHoveredBase(null)}
+                      onClick={() => setPinnedBase((pinned) => (pinned === a.base ? null : a.base))}
+                    >
+                      <PiTreeViewThin />
+                    </IconButton>
+                  ) : (
+                    // Holds the button's space so modifier boxes line up
+                    <span className='sheet-ability-highlight-spacer' aria-hidden='true' />
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+
+        <section className='sheet-skills' aria-labelledby='sheet-skills-title'>
+          <div className='sheet-section-header'>
+            <div className='sheet-section-title'>
+              <h3 id='sheet-skills-title'>Skills</h3>
+              <span className='sheet-hint'>Proficiency bonus {signed(profBonus)}</span>
             </div>
-            <ul className='sheet-ability-list'>
+            <SkillSortMenu value={skillOrder} options={SKILL_ORDERS} onChange={setSkillOrder} />
+          </div>
+          {skillOrder === 'ability' ? (
+            <div className='sheet-skill-groups'>
               {ABILITIES.map((a) => {
-                const mod = modifierOf(character[a.field])
+                const skills = SKILLS.filter((s) => s.base === a.base)
+                // Constitution has no skills
+                if (!skills.length) return null
+                const titleId = `sheet-skill-group-${a.field}`
                 return (
-                  <li key={a.field} className={a.base === activeBase ? 'sheet-ability sheet-ability-active' : 'sheet-ability'}>
-                    <NumberField label={a.label} value={character[a.field]} onChange={(value) => setAbility(a, value)} placeholder='10' />
-                    <span className='sheet-ability-mod' aria-label={`${a.label} modifier`}>
-                      {mod === null ? '–' : signed(mod)}
-                    </span>
-                    {SKILLS.some((s) => s.base === a.base) ? (
-                      <IconButton
-                        size='sm'
-                        label={`Highlight ${a.label} skills`}
-                        aria-pressed={pinnedBase === a.base}
-                        className='sheet-ability-highlight'
-                        onMouseEnter={() => setHoveredBase(a.base)}
-                        onMouseLeave={() => setHoveredBase(null)}
-                        onFocus={() => setHoveredBase(a.base)}
-                        onBlur={() => setHoveredBase(null)}
-                        onClick={() => setPinnedBase((pinned) => (pinned === a.base ? null : a.base))}
-                      >
-                        <PiTreeViewThin />
-                      </IconButton>
-                    ) : (
-                      // Holds the button's space so modifier boxes line up
-                      <span className='sheet-ability-highlight-spacer' aria-hidden='true' />
-                    )}
-                  </li>
+                  <div key={a.field} className='sheet-skill-group'>
+                    <h4 id={titleId} className='sheet-skill-group-title'>{a.label}</h4>
+                    <ul className='sheet-skill-list' aria-labelledby={titleId}>
+                      {skills.map((skill) => renderSkill(skill, false))}
+                    </ul>
+                  </div>
                 )
               })}
-            </ul>
-          </section>
-
-          <section className='sheet-languages'>
-            <h3>Languages</h3>
-            <ChipSelect
-              label='Languages'
-              values={splitLanguages(character.languages)}
-              suggestions={languages}
-              allowCustomInput
-              onChange={(list) => update({ languages: list.join(', ') })}
-            />
-          </section>
-        </div>
-
-        <div className='sheet-main'>
-          <section className='sheet-skills' aria-labelledby='sheet-skills-title'>
-            <div className='sheet-section-header'>
-              <div className='sheet-section-title'>
-                <h3 id='sheet-skills-title'>Skills</h3>
-                <span className='sheet-hint'>Proficiency bonus {signed(profBonus)}</span>
-              </div>
-              <SkillSortMenu value={skillOrder} options={SKILL_ORDERS} onChange={setSkillOrder} />
             </div>
-            {skillOrder === 'ability' ? (
-              <div className='sheet-skill-groups'>
-                {ABILITIES.map((a) => {
-                  const skills = SKILLS.filter((s) => s.base === a.base)
-                  // Constitution has no skills
-                  if (!skills.length) return null
-                  const titleId = `sheet-skill-group-${a.field}`
-                  return (
-                    <div key={a.field} className='sheet-skill-group'>
-                      <h4 id={titleId} className='sheet-skill-group-title'>{a.label}</h4>
-                      <ul className='sheet-skill-list' aria-labelledby={titleId}>
-                        {skills.map((skill) => renderSkill(skill, false))}
-                      </ul>
-                    </div>
-                  )
-                })}
-              </div>
-            ) : (
-              <ul className='sheet-skill-list sheet-skill-list-flat'>
-                {SKILLS.map((skill) => renderSkill(skill, true))}
-              </ul>
-            )}
-          </section>
-          <div className='sheet-loadout'>
-            <section className='weapons-loadout'>
-              <Weapons
+          ) : (
+            <ul className='sheet-skill-list sheet-skill-list-flat'>
+              {SKILLS.map((skill) => renderSkill(skill, true))}
+            </ul>
+          )}
+        </section>
+        <div className='sheet-loadout'>
+          <CollapsibleCard className='weapons-loadout' title='Weapons' summary={countOf(character.weapons, 'weapon')}>
+            <Weapons
               weapons={character.weapons}
               onChange={set('weapons')}
               character={character}
               profBonus={profBonus}
             />
-            </section>
-            <section className='armour-loadout'></section>
-          </div>
+          </CollapsibleCard>
+          <CollapsibleCard className='armour-loadout' title='Armor' summary={`AC ${armorClass(character.armor || newArmor(character))}`}>
+            <Armor armor={character.armor} onChange={set('armor')} character={character} />
+          </CollapsibleCard>
         </div>
+        <CollapsibleCard className='sheet-spells' title='Spellcasting' summary={countOf(character.spells, 'spell')}>
+          <Spellcasting character={character} onChange={update} />
+        </CollapsibleCard>
       </div>
     </div>
   )

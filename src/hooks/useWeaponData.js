@@ -1,24 +1,8 @@
 import { useEffect, useState } from 'react'
 import { getAllWeapons, getWeaponMasteries, getWeaponProperties, searchForWeapon } from '../assets/services'
+import { cached, cachedValue, hasItems, resetDnd5eCache } from './dnd5eCache'
 
-// Weapon data from dnd5eapi, fetched once per page load and shared by every component that asks.
-// In-flight requests are shared too, so components mounting together make one request between them.
-// A failed request (empty list / null) isn't kept, so the next caller tries again.
-const pending = {}   // key -> promise
-const resolved = {}  // key -> value, so a remount renders cached data on its first paint
-
-function cached(key, load, isUsable) {
-  if (!pending[key]) {
-    pending[key] = load().then((value) => {
-      if (isUsable(value)) resolved[key] = value
-      else delete pending[key]
-      return value
-    })
-  }
-  return pending[key]
-}
-
-const hasItems = (list) => Array.isArray(list) && list.length > 0
+// Weapon data from dnd5eapi, fetched once per page load and shared app-wide (see dnd5eCache.js)
 
 // [{ index, name, url }]
 export const loadWeaponList = () => cached('weapons', async () => {
@@ -33,17 +17,14 @@ export const loadWeaponMasteries = () => cached('masteries', getWeaponMasteries,
 export const loadWeaponDetails = (index) => cached(`details:${index}`, () => searchForWeapon(index), Boolean)
 
 // For tests: forget everything so each test starts from an empty cache
-export function resetWeaponDataCache() {
-  Object.keys(pending).forEach((k) => delete pending[k])
-  Object.keys(resolved).forEach((k) => delete resolved[k])
-}
+export const resetWeaponDataCache = resetDnd5eCache
 
 // { weapons, properties, masteries } start as [] (or cached values) and fill in as each request lands.
 // getWeaponDetails(index) resolves to that weapon's details, cached per weapon.
 export default function useWeaponData() {
-  const [weapons, setWeapons] = useState(() => resolved.weapons || [])
-  const [properties, setProperties] = useState(() => resolved.properties || [])
-  const [masteries, setMasteries] = useState(() => resolved.masteries || [])
+  const [weapons, setWeapons] = useState(() => cachedValue('weapons') || [])
+  const [properties, setProperties] = useState(() => cachedValue('properties') || [])
+  const [masteries, setMasteries] = useState(() => cachedValue('masteries') || [])
 
   useEffect(() => {
     let active = true

@@ -67,7 +67,7 @@ Every field is optional in practice. The object starts as the defaults below and
 | `class` | string | Derived from `classes` by the creation sheet, e.g. `"Rogue (Thief) 3 / Wizard 2"`. Still free text when edited later on the sheet |
 | `classes` | `[{ id, name, subclass, level }]` | One row per class from the creation sheet. `name` and `subclass` are SRD names or custom text (`subclass` is `''` when not chosen); `level` is the levels taken in it (number, or `''` when cleared). Older characters may hold plain strings here, which are ignored |
 | `homebrewClass` | object \| null | Only for homebrew classes: `{ name, hitDie (int), savingThrows (["WIS", "INT"]), spellcasting ("INT" or ""), proficiencies (["Light Armor", "Bone Armor"]; SRD names or custom text), skills (["Arcana", "History"]), features }`. Any number of saving throws. `null` when an SRD class is chosen |
-| `spellcastingAbility` | string | Set by the class step: `"CHA"`, `"INT"`, … or `""` for non-casters. Decides whether creation shows the Spells step |
+| `spellcastingAbility` | string | `"CHA"`, `"INT"`, … or `""`. When set, the spell modifier is derived from that ability score (`spellModifier` in `src/assets/spells.js`) and `spellMod` is ignored |
 | `homebrewRace` | object \| null | Only for homebrew races: `{ name, size, speed (int), plusTwo, plusOne ("STR"…), languages, traits }`. `null` when an SRD race is chosen |
 | `raceAbilityBonuses` | `[{ ability, bonus }]` | Set by the race step, e.g. `[{ "ability": "STR", "bonus": 2 }]`. For the stats step to apply |
 | `race` | string | Race name. Set by the race step of character creation (an SRD race or the homebrew name); also sets `speed` |
@@ -102,7 +102,7 @@ Every field is optional in practice. The object starts as the defaults below and
 | `health` | number | Max HP |
 | `currentHealth` | number | Reset to `health` on long rest |
 | `tempHealth` | number | |
-| `ac` | number \| string | |
+| `armor` | object | `{ rows: [{ name, value (int) }], properties: [string] }`. AC is the sum of the row values (`armorClass` in `src/assets/armor.js`). Replaces the old `ac` number |
 | `hitDie` | string | e.g. `d10` |
 | `hitDiceNum` | number | Hit dice remaining. Long rest restores half of `level` (rounded up), capped at `level`. |
 | `speed` | string | |
@@ -147,7 +147,7 @@ Every field is optional in practice. The object starts as the defaults below and
 |---|---|---|
 | `spellSave` | number | Spell save DC |
 | `spellAtk` | number | Spell attack bonus |
-| `spellMod` | string \| number | Spellcasting modifier |
+| `spellMod` | string \| number | Spellcasting modifier typed by the player; only used while `spellcastingAbility` is `""` |
 | `spells` | `Spell[]` | |
 
 `Spell`:
@@ -294,6 +294,6 @@ Collections are namespaced by account, so guest data and each account's data sta
 - **`castingLevel` may leak into stored spells.** `Spells` copies the spell array shallowly and sets `castingLevel` on the shared spell objects.
 - **Default shapes don't match edit forms.** `addNewWeapon` pushes `dmgType` (the form uses `damType`), and `addCustomSlot` sets `label: 0` instead of a string.
 - **Empty-list guards.** `addNewWeapon` and `addCustomSlot` create an empty array instead of adding an item when the list is missing, so the first click does nothing visible. `longRest` falls back to `{}` instead of `[]` for `customFields`.
-- **Numbers vs strings.** Many numeric fields come from text inputs and are stored as strings (e.g. `level`, `exp`, `ac`), so readers use `parseInt`.
+- **Numbers vs strings.** Many numeric fields come from text inputs and are stored as strings (e.g. `level`, `exp`), so readers use `parseInt`.
 
 
